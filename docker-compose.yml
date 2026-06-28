@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+
+  web:
+    build: .
+    container_name: flask-guestbook
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: secret
+      DB_NAME: guestbook
+    depends_on:
+      - db
+    restart: always
+    networks:
+      - app-network
+
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: guestbook
+    volumes:
+      - mysql-data:/var/lib/mysql
+    restart: always
+    networks:
+      - app-network
+
+  adminer:
+    image: adminer
+    container_name: adminer-ui
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - app-network
+    restart: always
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
